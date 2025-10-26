@@ -1,0 +1,32 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "baseBuilder": {
+    "ownerAddress": "0xYourBaseAccountAddress"  // Adresa ta Base Account
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "1 Million Dollar Experiment",
+    "homeUrl": "https://million-dollar-app.vercel.app",
+    "iconUrl": "https://million-dollar-app.vercel.app/assets/icon.png",
+    "splashImageUrl": "https://million-dollar-app.vercel.app/assets/splash.png",
+    "splashBackgroundColor": "#d81b60",
+    "subtitle": "One million people. One dollar each.",
+    "description": "No purpose, no profit. Just proof of internet unity.",
+    "screenshotUrls": [
+      "https://million-dollar-app.vercel.app/assets/screenshot1.png",
+      "https://million-dollar-app.vercel.app/assets/screenshot2.png"
+    ],
+    "primaryCategory": "social",
+    "tags": ["experiment", "unity", "blockchain"],
+    "heroImageUrl": "https://million-dollar-app.vercel.app/assets/og.png",
+    "tagline": "Contribute 1$ – Join the proof",
+    "ogTitle": "1 Million Dollar Experiment",
+    "ogDescription": "Global action starts with $1.",
+    "ogImageUrl": "https://million-dollar-app.vercel.app/assets/og.png",
+    "noindex": true
+  }
+}

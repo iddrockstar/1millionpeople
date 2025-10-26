@@ -1,0 +1,99 @@
+import { sdk } from '@farcaster/miniapp-sdk'; // Pentru Base Mini App
+
+const WALLET_ADDRESS = '0xcedc0d7490f1d64da3f7eb25cc6e7a031c263cf1'; // Wallet nou creat
+const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USDC pe Base mainnet
+const GOAL = 1000000;
+const USDC_DECIMALS = 6;
+
+let provider, signer, usdcContract;
+
+const ABI_USDC = [
+    'function approve(address spender, uint256 amount) external returns (bool)',
+    'function transfer(address to, uint256 amount) external returns (bool)',
+    'function balanceOf(address account) external view returns (uint256)'
+];
+
+async function init() {
+    // Init ethers pe Base (chain ID 8453)
+    if (window.ethereum) {
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        try {
+            await provider.send("eth_requestAccounts", []);
+            await window.ethereum.request({
+                method: 'wallet_switchEthereumChain',
+                params: [{ chainId: '0x2105' }] // Base mainnet hex
+            });
+            signer = provider.getSigner();
+            usdcContract = new ethers.Contract(USDC_ADDRESS, ABI_USDC, signer);
+            document.getElementById('connect-wallet').style.display = 'none';
+            updateProgress();
+            checkBalance();
+        } catch (error) {
+            console.error('Eroare conectare:', error);
+        }
+    } else {
+        alert('Instalează MetaMask sau un wallet compatibil cu Base!');
+    }
+    // Ready pentru Base Mini App
+    await sdk.actions.ready();
+}
+
+async function updateProgress() {
+    const balance = await getWalletBalance();
+    const contributors = Math.floor(balance / (10 ** USDC_DECIMALS)); // Presupunem 1 USDC = 1 contributor
+    const formatted = contributors.toString().padStart(7, '0') + '/1000000';
+    document.getElementById('progress-text').innerText = formatted;
+    const percent = Math.min((contributors / GOAL) * 100, 100);
+    document.getElementById('progress-fill').style.width = `${percent}%`;
+}
+
+async function getWalletBalance() {
+    const readProvider = new ethers.providers.JsonRpcProvider('https://mainnet.base.org');
+    const readUsdc = new ethers.Contract(USDC_ADDRESS, ABI_USDC, readProvider);
+    const balance = await readUsdc.balanceOf(WALLET_ADDRESS);
+    return balance;
+}
+
+async function checkBalance() {
+    // Verifică dacă user-ul are cel puțin 1 USDC (opțional)
+    if (signer) {
+        const userAddress = await signer.getAddress();
+        const userBalance = await usdcContract.balanceOf(userAddress);
+        if (userBalance.lt(ethers.utils.parseUnits('1', USDC_DECIMALS))) {
+            alert('Ai nevoie de cel puțin 1 USDC în wallet pentru a contribui!');
+            document.getElementById('contribute-btn').disabled = true;
+        }
+    }
+}
+
+async function contribute() {
+    const btn = document.getElementById('contribute-btn');
+    btn.disabled = true;
+    btn.innerText = 'Processing...';
+    try {
+        const amount = ethers.utils.parseUnits('1', USDC_DECIMALS);
+        // Approve USDC
+        const approveTx = await usdcContract.approve(WALLET_ADDRESS, amount);
+        await approveTx.wait();
+        // Transfer direct
+        const tx = await usdcContract.transfer(WALLET_ADDRESS, amount);
+        await tx.wait();
+        alert('Contribuție reușită! Mulțumim – ești parte din experiment!');
+        updateProgress();
+    } catch (error) {
+        alert('Eroare: ' + error.message + '. Verifică aprobarea USDC și gas fees.');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'CONTRIBUTE 1$';
+    }
+}
+
+// Events
+document.getElementById('connect-wallet').addEventListener('click', init);
+document.getElementById('contribute-btn').addEventListener('click', contribute);
+
+// Init la load (progres read-only)
+(async () => {
+    await updateProgress();
+    if (window.ethereum) await init();
+})();

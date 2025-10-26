@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1 Million Dollar Experiment</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Embed metadata pentru Base Mini App -->
+    <meta name="fc:miniapp" content='{
+        "version":"next",
+        "imageUrl":"https://your-domain.vercel.app/assets/og.png",
+        "button":{
+            "title":"Contribute Now",
+            "action":{
+                "type":"launch_miniapp",
+                "name":"1 Million Dollar Experiment",
+                "url":"https://your-domain.vercel.app"
+            }
+        }
+    }' />
+    <script type="module" src="script.js" defer></script>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.umd.min.js" type="application/javascript"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="people-bubble">People</div>
+            <h1>One million people. One dollar each.</h1>
+            <h2>1 Million</h2>
+        </div>
+        <img src="assets/world-map.png" alt="World Map" class="world-map">
+        <p class="slogan">No purpose, no profit.<br>Just proof that the internet can create<br>trust, unity, and global action.</p>
+        <div class="progress">
+            <span id="progress-text">0000008/1000000</span>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+        <button id="contribute-btn" class="contribute-btn">
+            <span>CONTRIBUTE 1$</span>
+        </button>
+        <img src="assets/characters.png" alt="Happy Characters" class="characters">
+    </div>
+    <button id="connect-wallet" class="connect-btn">Connect Wallet</button>
+</body>
+</html>
